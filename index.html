@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TBI Content Flywheel — Taylor Ernst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --surface: #111111;
+  --surface2: #181818;
+  --surface3: #202020;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0ede8;
+  --text2: #8a8780;
+  --text3: #555350;
+  --accent: #c8a96e;
+  --accent2: #a07840;
+  --accent-dim: rgba(200,169,110,0.12);
+  --accent-dim2: rgba(200,169,110,0.06);
+  --green: #4a9268;
+  --green-dim: rgba(74,146,104,0.12);
+  --amber: #c88c3a;
+  --amber-dim: rgba(200,140,58,0.12);
+  --red: #b85c5c;
+  --red-dim: rgba(184,92,92,0.1);
+  --blue: #4a7ab5;
+  --blue-dim: rgba(74,122,181,0.12);
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font: 'DM Sans', sans-serif;
+  --font-serif: 'DM Serif Display', serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  z-index: 100;
+}
+
+.sidebar-brand {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-brand .wordmark {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  display: block;
+}
+
+.sidebar-brand .sub {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 20px;
+}
+
+.nav-section-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  font-weight: 600;
+  padding: 0 10px;
+  margin-bottom: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+
+.nav-item.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.nav-item .nav-icon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+.nav-item.active .nav-icon { opacity: 1; }
+
+.sidebar-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+
+.api-key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.api-key-row label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.api-input {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--text2);
+  outline: none;
+  width: 100%;
+}
+
+.api-input:focus { border-color: var(--accent); color: var(--text); }
+
+.api-status {
+  font-size: 10px;
+  margin-top: 5px;
+  color: var(--text3);
+}
+.api-status.ok { color: var(--green); }
+
+/* ── MAIN ── */
+.main {
+  margin-left: 220px;
+  min-height: 100vh;
+  padding: 32px 40px;
+  max-width: 960px;
+}
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.page-sub {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* ── MODE TOGGLE ── */
+.mode-toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  background: var(--surface2);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  width: fit-content;
+}
+
+.mode-btn {
+  padding: 8px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+  background: none;
+  border: none;
+  font-family: var(--font);
+  transition: all 0.15s;
+}
+
+.mode-btn:hover { color: var(--text); }
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #0a0a0a;
+  font-weight: 600;
+}
+
+/* ── FORM ── */
+.form-section { margin-bottom: 20px; }
+
+.form-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 8px;
+  display: block;
+}
+
+.hint-box {
+  background: var(--accent-dim2);
+  border: 1px solid rgba(200,169,110,0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 16px;
+  border-left: 2px solid var(--accent2);
+  line-height: 1.5;
+}
+
+input[type="text"], textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 13px;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  line-height: 1.6;
+}
+
+input[type="text"]:focus,
+textarea:focus,
+select:focus { border-color: var(--accent); }
+
+textarea { resize: vertical; }
+
+.char-count {
+  font-size: 11px;
+  color: var(--text3);
+  text-align: right;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+
+/* ── BUTTONS ── */
+.btn-row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+.btn {
+  padding: 9px 18px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font);
+  transition: all 0.15s;
+  letter-spacing: 0.01em;
+}
+
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn:active { transform: scale(0.98); }
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0a;
+}
+
+.btn.primary:hover {
+  background: #daba7e;
+  border-color: #daba7e;
+  color: #0a0a0a;
+}
+
+.btn.sm {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* ── LOADING ── */
+.loading-bar {
+  height: 2px;
+  background: var(--surface3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 12px 0 4px;
+  display: none;
+}
+.loading-bar.on { display: block; }
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  width: 0%;
+  transition: width 0.35s ease;
+  border-radius: 2px;
+}
+.loading-msg {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--font-mono);
+  min-height: 16px;
+  margin-bottom: 8px;
+}
+
+/* ── RESULTS ── */
+.results { display: none; margin-top: 24px; }
+.results.on { display: block; }
+
+.compliance-alert {
+  background: var(--amber-dim);
+  border: 1px solid rgba(200,140,58,0.25);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--amber);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* ── PLATFORM CARD ── */
+.platform-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.platform-card:hover { border-color: var(--border2); }
+
+.pc-head {
+  padding: 12px 16px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.pc-left { display: flex; align-items: center; gap: 10px; }
+
+.pc-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.pc-schedule {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid rgba(74,146,104,0.2);
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.pc-body { padding: 16px; }
+
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+
+.field-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+
+.field-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.field-text.big {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.hashtag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+
+.hashtag {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--blue-dim);
+  color: var(--blue);
+  border: 1px solid rgba(74,122,181,0.2);
+  font-family: var(--font-mono);
+}
+
+.slides-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px,1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.slide-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.slide-num {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 5px;
+  font-family: var(--font-mono);
+}
+
+.slide-headline {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.slide-body {
+  font-size: 11px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+.thread-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+
+.list-item {
+  font-size: 12px;
+  color: var(--text2);
+  padding: 3px 0;
+  line-height: 1.5;
+}
+
+.list-item::before {
+  content: attr(data-n) '. ';
+  color: var(--text3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.thumbnail-concept {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 2px solid #7c68d4;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.thumbnail-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-style: italic;
+  margin-bottom: 5px;
+}
+
+.thumbnail-sub {
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.5;
+}
+
+.virality-note {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.results-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+/* ── SCHEDULE VIEW ── */
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.schedule-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.sc-platform {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.sc-slot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.sc-slot:last-child { border-bottom: none; }
+
+.sc-day { color: var(--text2); }
+
+.sc-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.sc-prime {
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── VOICE GUIDE ── */
+.voice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 700px) { .voice-grid { grid-template-columns: 1fr; } }
+
+.voice-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.vc-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.vc-body {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: var(--surface2);
+}
+
+.pill.green {
+  background: var(--green-dim);
+  color: var(--green);
+  border-color: rgba(74,146,104,0.2);
+}
+
+.pill.red {
+  background: var(--red-dim);
+  color: var(--red);
+  border-color: rgba(184,92,92,0.2);
+}
+
+.pill.accent {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border-color: rgba(200,169,110,0.2);
+}
+
+.quote-block {
+  border-left: 2px solid var(--accent2);
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: var(--text2);
+  font-style: italic;
+  line-height: 1.6;
+  background: var(--accent-dim2);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ── QA CHECKLIST ── */
+.qa-list { list-style: none; }
+
+.qa-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  cursor: pointer;
+  user-select: none;
+}
+
+.qa-item:last-child { border-bottom: none; }
+
+.qa-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 11px;
+  transition: all 0.15s;
+}
+
+.qa-item.checked .qa-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+
+.qa-item.checked .qa-text { opacity: 0.45; text-decoration: line-through; }
+
+/* ── SETUP VIEW ── */
+.setup-step {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+  align-items: start;
+}
+
+.setup-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,169,110,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.setup-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.setup-body {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--surface3);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--text2);
+  margin-top: 8px;
+  position: relative;
+}
+
+.copy-code-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--border2);
+  background: var(--surface3);
+  color: var(--text2);
+  cursor: pointer;
+  font-family: var(--font);
+  font-weight: 500;
+}
+
+.copy-code-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ── STATS ROW ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: center;
+}
+
+.stat-val {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="wordmark">TBI Flywheel</span>
+    <span class="sub">Taylor Ernst · Content OS</span>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section">
+      <div class="nav-section-label">Generate</div>
+      <button class="nav-item active" onclick="showView('flywheel', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>
+        Content flywheel
+      </button>
+      <button class="nav-item" onclick="showView('cleaner', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h10M6 4l-3 4 3 4M10 4l3 4-3 4"/></svg>
+        Transcript cleaner
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Reference</div>
+      <button class="nav-item" onclick="showView('schedule', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M5 2v2M11 2v2M2 7h12"/></svg>
+        Publishing schedule
+      </button>
+      <button class="nav-item" onclick="showView('voice', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 5c0 1.66 1.34 3 3 3s3-1.34 3-3"/><path d="M3 9a5 5 0 0010 0"/><path d="M8 14v-2"/></svg>
+        Voice guide
+      </button>
+      <button class="nav-item" onclick="showView('qa', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8l2 2 4-4"/><rect x="2" y="2" width="12" height="12" rx="3"/></svg>
+        QA checklist
+      </button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Setup</div>
+      <button class="nav-item" onclick="showView('setup', this)">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.1 3.1l1.4 1.4M11.5 11.5l1.4 1.4M3.1 12.9l1.4-1.4M11.5 4.5l1.4-1.4"/></svg>
+        Automation setup
+      </button>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="api-key-row">
+      <label>API KEY</label>
+    </div>
+    <input type="password" class="api-input" id="api-key-input" placeholder="sk-ant-..." oninput="saveApiKey(this.value)">
+    <div class="api-status" id="api-status">Enter your Anthropic API key above</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ═══════════════════════════════════
+       FLYWHEEL VIEW
+  ═══════════════════════════════════ -->
+  <div class="view active" id="view-flywheel">
+    <div class="page-header">
+      <h1 class="page-title">Content flywheel</h1>
+      <p class="page-sub">Long-form transcript or short clip → complete platform package in Taylor's voice</p>
+    </div>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="mode-long" onclick="setMode('long')">Long-form episode</button>
+      <button class="mode-btn" id="mode-short" onclick="setMode('short')">Short-form clip</button>
+    </div>
+
+    <div class="hint-box" id="fw-hint">Paste the full episode transcript. Generates LinkedIn, Instagram carousel, YouTube, Substack, and X — all in Taylor's voice with optimal posting times.</div>
+
+    <div class="form-section">
+      <label class="form-label">Episode or clip title (optional)</label>
+      <input type="text" id="fw-title" placeholder="e.g. Ep 10 — Working hard on the wrong problem">
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">Paste transcript</label>
+      <textarea id="fw-transcript" rows="8" placeholder="Paste your transcript here..."></textarea>
+      <div class="char-count" id="fw-chars">0 characters</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" onclick="runFlywheel()">Generate content package →</button>
+      <button class="btn" onclick="loadSample()">Load sample</button>
+    </div>
+
+    <div class="loading-bar" id="fw-lb"><div class="loading-fill" id="fw-lf"></div></div>
+    <div class="loading-msg" id="fw-lmsg"></div>
+
+    <div class="results" id="fw-results">
+      <div class="compliance-alert" id="fw-compliance" style="display:none"></div>
+      <div id="fw-output"></div>
+      <div class="results-actions">
+        <button class="btn sm" onclick="sendToChat('Generate 5 alternative hook variations for this episode in Taylor Ernst\'s voice, optimized for YouTube Shorts')">5 hook variations</button>
+        <button class="btn sm" onclick="sendToChat('Build a 4-week content calendar anchored to this episode with specific posting days and times for all platforms')">Content calendar</button>
+        <button class="btn sm" onclick="sendToChat('Write 3 thumbnail text overlay options under 6 words each for this episode, optimized for YouTube CTR')">Thumbnail options</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       CLEANER VIEW
+  ═══════════════════════════════════ -->
+  <div class="view" id="view-cleaner">
+    <div class="page-header">
+      <h1 class="page-title">Transcript cleaner</h1>
+      <p class="page-sub">Strip filler, find the 3 best content moments, run compliance pre-check — before generation</p>
+    </div>
+
+    <div class="hint-box">Paste the raw Klipto export — timestamps, uh/um, false starts and all. The cleaner handles it and returns a production-ready transcript.</div>
+
+    <div class="form-section">
+      <label class="form-label">Raw transcript (with timestamps and filler)</label>
+      <textarea id="cl-transcript" rows="10" placeholder="00:00:00,000&#10;So uh, I was 15 years old when I got a job at the Dolphin Shirt Company and it sounds exactly like what it is..."></textarea>
+      <div class="char-count" id="cl-chars">0 characters</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn primary" onclick="runCleaner()">Clean + analyze →</button>
+      <button class="btn" onclick="loadCleanerSample()">Load sample</button>
+    </div>
+
+    <div class="loading-bar" id="cl-lb"><div class="loading-fill" id="cl-lf"></div></div>
+    <div class="loading-msg" id="cl-lmsg"></div>
+
+    <div class="results" id="cl-results">
+      <div class="stats-row" id="cl-stats"></div>
+
+      <div id="cl-moments"></div>
+
+      <div id="cl-compliance-section" style="margin-bottom:16px;display:none">
+        <label class="form-label">Compliance pre-check</label>
+        <div id="cl-compliance-items"></div>
+      </div>
+
+      <div id="cl-clean-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <label class="form-label" style="margin:0">Cleaned transcript</label>
+          <button class="btn sm" onclick="copyClean()">Copy</button>
+        </div>
+        <div id="cl-clean-output" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:12px;font-family:var(--font-mono);line-height:1.8;white-space:pre-wrap;max-height:280px;overflow-y:auto;color:var(--text2)"></div>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn primary" onclick="cleanToFlywheel()">Send to flywheel →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       SCHEDULE VIEW
+  ═══════════════════════════════════ -->
+  <div class="view" id="view-schedule">
+    <div class="page-header">
+      <h1 class="page-title">Publishing schedule</h1>
+      <p class="page-sub">Optimal posting windows based on 2026 data — Sprout Social · Buffer · Later (2B+ engagements analyzed). All times EST local.</p>
+    </div>
+
+    <div class="hint-box" style="margin-bottom:20px">TBI audience note: injury victims and families browse in the evenings after work and family obligations end. Weight evening slots (7–9PM) higher than standard industry benchmarks suggest.</div>
+
+    <div class="schedule-grid">
+      <div class="schedule-card">
+        <div class="sc-platform">LinkedIn</div>
+        <div class="sc-slot"><span class="sc-day">Tuesday</span><span class="sc-time">11AM – 5PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Wednesday</span><span class="sc-time">3PM – 8PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">1PM – 5PM</span></div>
+        <div class="sc-slot"><span class="sc-day">Friday</span><span class="sc-time">3PM – 5PM</span></div>
+        <div class="sc-slot"><span class="sc-day">Weekends</span><span class="sc-time" style="color:var(--red)">Avoid</span></div>
+      </div>
+      <div class="schedule-card">
+        <div class="sc-platform">Instagram (Reels + Carousels)</div>
+        <div class="sc-slot"><span class="sc-day">Tuesday</span><span class="sc-time">1PM – 7PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Wednesday</span><span class="sc-time">12PM – 9PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">12PM – 2PM, 9PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Monday</span><span class="sc-time">2PM – 4PM</span></div>
+        <div class="sc-slot"><span class="sc-day">Weekends</span><span class="sc-time">7PM – 10PM</span></div>
+      </div>
+      <div class="schedule-card">
+        <div class="sc-platform">YouTube Shorts / Reels / TikTok</div>
+        <div class="sc-slot"><span class="sc-day">Tuesday</span><span class="sc-time">12PM + 7PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">12PM + 7PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Wednesday</span><span class="sc-time">7PM</span></div>
+        <div class="sc-slot"><span class="sc-day">Weekends</span><span class="sc-time">9AM + 7PM</span></div>
+        <div class="sc-slot"><span class="sc-day">Consistency</span><span class="sc-time" style="color:var(--accent)">beats timing</span></div>
+      </div>
+      <div class="schedule-card">
+        <div class="sc-platform">Substack</div>
+        <div class="sc-slot"><span class="sc-day">Tuesday</span><span class="sc-time">8AM – 10AM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">8AM – 10AM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Wednesday</span><span class="sc-time">8AM – 10AM</span></div>
+        <div class="sc-slot"><span class="sc-day">Weekends</span><span class="sc-time" style="color:var(--red)">Avoid</span></div>
+      </div>
+      <div class="schedule-card">
+        <div class="sc-platform">X / Twitter</div>
+        <div class="sc-slot"><span class="sc-day">Tuesday</span><span class="sc-time">9AM + 6PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Wednesday</span><span class="sc-time">9AM + 6PM</span><span class="sc-prime">Prime</span></div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">9AM</span></div>
+        <div class="sc-slot"><span class="sc-day">Use for</span><span class="sc-time" style="color:var(--accent)">attorney referrals</span></div>
+      </div>
+      <div class="schedule-card">
+        <div class="sc-platform">YouTube (long-form)</div>
+        <div class="sc-slot"><span class="sc-day">Thursday</span><span class="sc-time">Any time</span><span class="sc-prime">Preferred</span></div>
+        <div class="sc-slot"><span class="sc-day">Friday</span><span class="sc-time">Any time</span></div>
+        <div class="sc-slot"><span class="sc-day">Algorithm</span><span class="sc-time" style="color:var(--accent)">drives discovery</span></div>
+        <div class="sc-slot"><span class="sc-day">Thumbnail</span><span class="sc-time" style="color:var(--accent)">is the hook</span></div>
+      </div>
+    </div>
+
+    <div class="page-header" style="margin-top:8px">
+      <h2 style="font-family:var(--font-serif);font-size:20px;color:var(--text);margin-bottom:6px">Recommended weekly cadence</h2>
+      <p class="page-sub">Based on platform algorithm requirements and Taylor's content volume</p>
+    </div>
+    <div class="schedule-grid">
+      <div class="schedule-card"><div class="sc-platform">LinkedIn</div><div class="sc-slot"><span class="sc-day">Posts</span><span class="sc-time">3–4x / week</span></div><div class="sc-slot"><span class="sc-day">Articles</span><span class="sc-time">1x / week</span></div></div>
+      <div class="schedule-card"><div class="sc-platform">Instagram</div><div class="sc-slot"><span class="sc-day">Reels</span><span class="sc-time">3–4x / week</span></div><div class="sc-slot"><span class="sc-day">Carousels</span><span class="sc-time">2–3x / week</span></div><div class="sc-slot"><span class="sc-day">Stories</span><span class="sc-time">Daily</span></div></div>
+      <div class="schedule-card"><div class="sc-platform">YouTube Shorts</div><div class="sc-slot"><span class="sc-day">Shorts</span><span class="sc-time">3–5x / week</span></div><div class="sc-slot"><span class="sc-day">Long-form</span><span class="sc-time">1x / week</span></div></div>
+      <div class="schedule-card"><div class="sc-platform">Substack</div><div class="sc-slot"><span class="sc-day">Newsletter</span><span class="sc-time">1x / week</span></div><div class="sc-slot"><span class="sc-day">Day</span><span class="sc-time">Tuesday</span></div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       VOICE GUIDE VIEW
+  ═══════════════════════════════════ -->
+  <div class="view" id="view-voice">
+    <div class="page-header">
+      <h1 class="page-title">Voice guide</h1>
+      <p class="page-sub">Taylor Ernst's fingerprint — extracted from real transcripts. Every piece of content should pass this test.</p>
+    </div>
+
+    <div class="voice-grid">
+      <div class="voice-card">
+        <div class="vc-title">The 5 signature moves</div>
+        <div class="vc-body">
+          <strong style="color:var(--accent)">1. The pivot story</strong> — Opens with a personal anecdote that seems unrelated. Holds it. Snaps to the insight.<br><br>
+          <strong style="color:var(--accent)">2. Self-implication</strong> — He puts himself inside the mistake. Never lectures down.<br><br>
+          <strong style="color:var(--accent)">3. The reveal question</strong> — Asks a question out loud, then answers it immediately.<br><br>
+          <strong style="color:var(--accent)">4. Specific number anchor</strong> — Every abstract point gets a concrete number or case detail.<br><br>
+          <strong style="color:var(--accent)">5. The reframe</strong> — What the audience thinks is true, then why it isn't. Stated plainly.
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="vc-title">Proprietary language — use in every piece</div>
+        <div class="pill-row">
+          <span class="pill accent">"Governing disagreement"</span>
+          <span class="pill accent">"The invisible injury"</span>
+          <span class="pill accent">"Symptoms are stories not yet told"</span>
+          <span class="pill accent">"Gather focus"</span>
+          <span class="pill accent">"Orthopedic playbook"</span>
+          <span class="pill accent">"Working on the wrong thing"</span>
+          <span class="pill accent">"Focused effort equals outcome"</span>
+          <span class="pill accent">"You have a checklist, not a case"</span>
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="vc-title">Tone — always</div>
+        <div class="pill-row" style="margin-bottom:10px">
+          <span class="pill green">Empathetic but direct</span>
+          <span class="pill green">Specific numbers always</span>
+          <span class="pill green">Story-first, insight-second</span>
+          <span class="pill green">People-first language</span>
+          <span class="pill green">One CTA only</span>
+          <span class="pill green">Grade 7–9 reading level (public)</span>
+        </div>
+        <div class="vc-title" style="margin-top:12px">Never</div>
+        <div class="pill-row">
+          <span class="pill red">Generic law firm language</span>
+          <span class="pill red">Fear-mongering</span>
+          <span class="pill red">Outcome guarantees</span>
+          <span class="pill red">Vague without a number</span>
+          <span class="pill red">Three competing CTAs</span>
+        </div>
+      </div>
+      <div class="voice-card">
+        <div class="vc-title">Storytelling structure — every piece</div>
+        <div class="vc-body">
+          <strong style="color:var(--text)">1. Open</strong> — Personal story or case anecdote<br>
+          <strong style="color:var(--text)">2. Explain</strong> — The underlying reason, stated simply<br>
+          <strong style="color:var(--text)">3. Reframe</strong> — What they thought vs. what's true<br>
+          <strong style="color:var(--text)">4. Solve</strong> — One actionable framework with a name<br>
+          <strong style="color:var(--text)">5. Close</strong> — One CTA framed as serving the client
+        </div>
+      </div>
+    </div>
+
+    <div class="page-header" style="margin-top:8px">
+      <h2 style="font-family:var(--font-serif);font-size:20px;color:var(--text);margin-bottom:6px">Real voice examples</h2>
+    </div>
+
+    <div style="margin-bottom:12px">
+      <div class="field-label" style="margin-bottom:8px">Generic vs Taylor</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:var(--red-dim);border:1px solid rgba(184,92,92,0.2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--text2);line-height:1.6">
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--red);margin-bottom:6px">Generic</div>
+          Traumatic brain injury cases require thorough documentation to maximize case value. Our experienced attorneys help you understand your legal rights.
+        </div>
+        <div style="background:var(--green-dim);border:1px solid rgba(74,146,104,0.2);border-radius:var(--radius);padding:12px;font-size:12px;color:var(--text2);line-height:1.6">
+          <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--green);margin-bottom:6px">Taylor</div>
+          A lawyer called me. Said it wasn't a significant TBI. Low offer. Two questions later I found out their client couldn't walk two blocks from home without getting lost. That's a lifelong care case. You just weren't looking for it.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       QA CHECKLIST VIEW
+  ═══════════════════════════════════ -->
+  <div class="view" id="view-qa">
+    <div class="page-header">
+      <h1 class="page-title">Pre-publish QA</h1>
+      <p class="page-sub">Run every piece through this before it leaves the draft folder. Click each item to check it off.</p>
+    </div>
+
+    <ul class="qa-list" id="qa-list">
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Content sounds like Taylor — specific story, concrete number, self-implication present</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">At least one piece of proprietary language used naturally (governing disagreement, invisible injury, etc.)</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Hook uses one of the 4 formulas: contrast / mistake / question / transformation</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Exactly one CTA — framed as serving the client, not Taylor</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Reading level appropriate — Grade 7–9 for public content, Grade 10–12 for attorney-facing</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">No outcome guarantees or results promises (CA Bar Rule 7.1)</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">No superlatives — "best attorney," "guaranteed win," "top-rated" — anywhere in the copy</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">No real client names or identifying case details included</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">People-first language used — "person with a TBI" not "TBI victim"</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Content has been adapted for the platform — not the same copy pasted everywhere</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">Scheduled at the correct optimal time for each platform</span></li>
+      <li class="qa-item" onclick="toggleQA(this)"><div class="qa-check">✓</div><span class="qa-text">No generic law firm language — "contact us today," "aggressive representation," "experienced team"</span></li>
+    </ul>
+
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn sm" onclick="resetQA()">Reset all</button>
+      <button class="btn sm primary" id="qa-progress">0 / 12 checked</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       SETUP VIEW
+  ═══════════════════════════════════ -->
+  <div class="view" id="view-setup">
+    <div class="page-header">
+      <h1 class="page-title">Automation setup</h1>
+      <p class="page-sub">Get this dashboard live and connect Make for full automation. One-time setup, ~30 minutes.</p>
+    </div>
+
+    <div class="hint-box">Your two manual actions per episode: (1) upload video to Drive, (2) drop Klipto .txt into the transcripts folder. Everything else runs automatically.</div>
+
+    <div class="setup-step">
+      <div class="setup-num">1</div>
+      <div>
+        <div class="setup-title">Get your Anthropic API key</div>
+        <div class="setup-body">
+          Go to <strong>console.anthropic.com</strong> → API Keys → Create key. Copy it and paste it into the API Key field in the bottom-left of this dashboard. The key is stored only in your browser's local storage — it never leaves your device except when making API calls.
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">2</div>
+      <div>
+        <div class="setup-title">Host this file on GitHub Pages (free, permanent URL)</div>
+        <div class="setup-body">
+          1. Create a free account at <strong>github.com</strong><br>
+          2. Create a new repository named <span class="code-inline">tbi-flywheel</span><br>
+          3. Upload this HTML file, rename it to <span class="code-inline">index.html</span><br>
+          4. Go to Settings → Pages → Source: Deploy from branch → main<br>
+          5. Your dashboard will be live at <span class="code-inline">yourusername.github.io/tbi-flywheel</span><br><br>
+          Bookmark that URL. Open it from any device. Share it with a VA when ready.
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">3</div>
+      <div>
+        <div class="setup-title">Set up Google Drive folder structure</div>
+        <div class="setup-body">
+          Create this exact structure in your Drive:
+          <div class="code-block">TBI-Content/
+  videos/          ← upload client videos here
+  transcripts/     ← drop Klipto .txt files here (Make watches this)
+  drafts/          ← Make creates Google Docs here
+  approved/        ← move docs here to trigger Buffer scheduling
+  published/       ← archive after publishing</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">4</div>
+      <div>
+        <div class="setup-title">Create the Make automation (make.com, ~$10/mo)</div>
+        <div class="setup-body">
+          Scenario 1 — Transcript → Draft doc:<br>
+          <span class="code-inline">Watch Files (Drive/transcripts)</span> →
+          <span class="code-inline">Get File Content</span> →
+          <span class="code-inline">HTTP: Claude API (cleaner)</span> →
+          <span class="code-inline">HTTP: Claude API (flywheel)</span> →
+          <span class="code-inline">Create Google Doc (drafts/)</span> →
+          <span class="code-inline">Send Gmail notification</span><br><br>
+          Scenario 2 — Approval → Buffer queue:<br>
+          <span class="code-inline">Watch Files (Drive/approved)</span> →
+          <span class="code-inline">Read Doc</span> →
+          <span class="code-inline">Buffer: Create Posts (per platform)</span><br><br>
+          Make HTTP module headers for Claude API calls:
+          <div class="code-block" id="make-headers">Content-Type: application/json
+x-api-key: YOUR_ANTHROPIC_KEY
+anthropic-version: 2023-06-01<button class="copy-code-btn" onclick="copyCode('make-headers')">Copy</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">5</div>
+      <div>
+        <div class="setup-title">Connect Buffer for scheduling ($15/mo)</div>
+        <div class="setup-body">
+          Sign up at <strong>buffer.com</strong>. Connect LinkedIn, Instagram, and YouTube. In Make's Buffer module, set the schedule times per platform:<br><br>
+          LinkedIn → next Tuesday 11AM EST<br>
+          Instagram → next Wednesday 12PM EST<br>
+          YouTube Shorts → next Thursday 7PM EST<br>
+          Substack → copy-paste to Substack manually (no public API)
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--green-dim);border:1px solid rgba(74,146,104,0.2);border-radius:var(--radius);padding:14px 16px;margin-top:8px">
+      <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:4px">Total monthly cost</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6">Make $10 + Buffer $15 + Anthropic API ~$20–32 (at 4 episodes/mo) = <strong style="color:var(--text)">~$45–57/month</strong> for a fully automated multi-platform content operation.</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── API KEY ──
+function saveApiKey(val) {
+  localStorage.setItem('anthropic_key', val);
+  const status = document.getElementById('api-status');
+  if (val.startsWith('sk-ant-')) {
+    status.textContent = 'Key saved ✓';
+    status.className = 'api-status ok';
+  } else if (val.length > 0) {
+    status.textContent = 'Key format looks off';
+    status.className = 'api-status';
+  } else {
+    status.textContent = 'Enter your Anthropic API key above';
+    status.className = 'api-status';
+  }
+}
+
+function getApiKey() {
+  return document.getElementById('api-key-input').value || localStorage.getItem('anthropic_key') || '';
+}
+
+// Load saved key on start
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('anthropic_key');
+  if (saved) {
+    document.getElementById('api-key-input').value = saved;
+    saveApiKey(saved);
+  }
+});
+
+// ── NAVIGATION ──
+function showView(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── FLYWHEEL ──
+let currentMode = 'long';
+let cleanedForFlywheel = '';
+
+document.getElementById('fw-transcript').addEventListener('input', function() {
+  document.getElementById('fw-chars').textContent = this.value.length + ' characters';
+});
+
+function setMode(m) {
+  currentMode = m;
+  document.getElementById('mode-long').classList.toggle('active', m === 'long');
+  document.getElementById('mode-short').classList.toggle('active', m === 'short');
+  document.getElementById('fw-hint').textContent = m === 'long'
+    ? 'Paste the full episode transcript. Generates LinkedIn, Instagram carousel, YouTube, Substack, and X — all in Taylor\'s voice with optimal posting times.'
+    : 'Paste the clip transcript or describe the clip topic and key quote. Generates titles, descriptions, captions, thumbnail concepts, and hashtags for every short-form platform.';
+  document.getElementById('fw-transcript').placeholder = m === 'long'
+    ? 'Paste cleaned long-form transcript here...'
+    : 'Paste clip transcript or describe what happens: topic, key quote, duration...';
+}
+
+function loadSample() {
+  const s = currentMode === 'long'
+    ? `The attorneys working on the biggest cases aren't the ones who work the most hours. They're working on something different. I know this because I reviewed 250 TBI cases for other law firms last year. The number of times I saw a file where what the lawyer thought was important wasn't important — and what was important, they hadn't touched.\n\nI call it the governing disagreement. What is the single thing the defense fundamentally disagrees with you on? And how much of your work is aimed at solving that? For most lawyers I talk to — none. And that's what you need to change.`
+    : `60-second clip: Taylor explains how a client with "mild TBI" was about to get a low settlement — until Taylor asked what's been strange since the incident. Client: 20 alarms on his phone, sticky notes everywhere, gets lost two blocks from home. Taylor reframes: mild doesn't mean minor. This is a lifelong care case.`;
+  document.getElementById('fw-transcript').value = s;
+  document.getElementById('fw-chars').textContent = s.length + ' characters';
+}
+
+const SYSTEM_LONG = `You are a content strategist and ghostwriter for Taylor Ernst — California TBI attorney, 2024 CA Lawyer of the Year, author of The Ernst Way, who reviewed 250+ TBI cases for other law firms last year.
+
+TAYLOR'S VOICE:
+- Opens with a personal story that seems tangential, then snaps to the legal insight
+- Self-implication: he puts himself inside the mistake, never lectures down
+- Anchors every point with a specific number or case detail
+- The reframe is his core move: what the audience thinks is true, then why it isn't
+- Short declarative punchlines after long explanations ("You have a checklist. Not a case.")
+- One CTA framed as serving the client, never Taylor
+
+PROPRIETARY LANGUAGE (weave in naturally, don't force):
+"Governing disagreement" / "The invisible injury" / "Symptoms are stories not yet told" / "Gather focus" / "The orthopedic playbook" / "Working on the wrong thing" / "Focused effort equals outcome" / "You have a checklist, not a case"
+
+CONTENT PILLARS: Early TBI signs lawyers miss · Invisible injury · Insurance tactics · Case strategy · Rehab and long-term impacts · Anonymized case stories
+
+COMPLIANCE — California Bar Rule 7.1:
+Never guarantee outcomes, no superlatives, no misleading case value claims, no attorney-client relationship implied. Flag borderline language with [COMPLIANCE REVIEW].
+
+PUBLISHING SCHEDULE (embed with every output):
+LinkedIn: Tuesday 11AM or Wednesday 4PM EST
+Instagram: Wednesday 12PM or Thursday 9PM EST
+YouTube: Thursday publish
+Substack: Tuesday 8AM EST
+X thread: Wednesday 9AM EST
+
+Respond ONLY with valid JSON, no markdown, no preamble:
+{"episode_theme":"","hook_formula_used":"","proprietary_language_used":[],"compliance_flags":[],"linkedin":{"post":"","article_intro":"","hashtags":[],"schedule":"Tuesday 11AM EST","virality_note":""},"instagram":{"caption":"","carousel_slides":[{"slide":1,"headline":"","body":""},{"slide":2,"headline":"","body":""},{"slide":3,"headline":"","body":""},{"slide":4,"headline":"","body":""},{"slide":5,"headline":"","body":""},{"slide":6,"headline":"CTA","body":""}],"hashtags":[],"schedule":"Wednesday 12PM or Thursday 9PM EST","virality_note":""},"youtube":{"title":"","description":"","chapters":[],"thumbnail_concept":"","schedule":"Thursday publish","virality_note":""},"substack":{"subject_line":"","preview_text":"","intro":"","section_outline":[],"cta":"","schedule":"Tuesday 8AM EST","virality_note":""},"x_thread":{"tweets":[],"schedule":"Wednesday 9AM EST","virality_note":""},"repurpose_ideas":[]}`;
+
+const SYSTEM_SHORT = `You are a content strategist for Taylor Ernst — California TBI attorney, 2024 CA Lawyer of the Year. Generate short-form content packages for pre-edited video clips.
+
+TAYLOR'S VOICE: Direct, specific, story-first. Uses proprietary phrases naturally. Never generic — always anchored to a case detail or number.
+
+COMPLIANCE — CA Bar Rule 7.1: No outcome guarantees, no superlatives. Flag with [COMPLIANCE REVIEW].
+
+PUBLISHING:
+YouTube Shorts: Tuesday or Thursday 7PM EST
+Instagram Reels: Tuesday 1PM or Wednesday 12PM EST
+LinkedIn Video: Tuesday 11AM or Wednesday 4PM EST
+TikTok: Tuesday 12PM or Thursday 7PM EST
+
+Respond ONLY with valid JSON, no markdown:
+{"clip_theme":"","hook_strength":"","compliance_flags":[],"youtube_shorts":{"title":"","description":"","thumbnail_concept":"","hashtags":[],"schedule":"Tuesday or Thursday 7PM EST","virality_note":""},"instagram_reels":{"caption":"","cover_text":"","hashtags":[],"schedule":"Tuesday 1PM or Wednesday 12PM EST","virality_note":""},"linkedin_video":{"hook_text":"","full_caption":"","hashtags":[],"schedule":"Tuesday 11AM or Wednesday 4PM EST","virality_note":""},"tiktok":{"caption":"","hook_overlay":"","hashtags":[],"schedule":"Tuesday 12PM or Thursday 7PM EST","virality_note":""},"universal_thumbnail":{"text_overlay":"","visual_concept":"","color_note":""},"repurpose_ideas":[]}`;
+
+const MSGS_LONG = ['Reading Taylor\'s voice...','Finding the governing disagreement...','Building platform packages...','Checking CA bar compliance...','Locking in schedule...'];
+const MSGS_SHORT = ['Analyzing clip theme...','Writing titles and descriptions...','Building thumbnail concepts...','Optimizing per platform...'];
+
+async function runFlywheel() {
+  const key = getApiKey();
+  if (!key) { alert('Add your Anthropic API key in the bottom-left corner first.'); return; }
+  const transcript = document.getElementById('fw-transcript').value.trim();
+  if (transcript.length < 60) { alert('Paste a longer transcript to generate from.'); return; }
+  const epTitle = document.getElementById('fw-title').value.trim();
+
+  const lb = document.getElementById('fw-lb');
+  const lf = document.getElementById('fw-lf');
+  const lmsg = document.getElementById('fw-lmsg');
+  lb.classList.add('on');
+  let pct = 0, mi = 0;
+  const msgs = currentMode === 'long' ? MSGS_LONG : MSGS_SHORT;
+  lmsg.textContent = msgs[0];
+  const ticker = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 7, 88);
+    lf.style.width = pct + '%';
+    mi = Math.min(mi + 1, msgs.length - 1);
+    lmsg.textContent = msgs[mi];
+  }, 700);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: currentMode === 'long' ? SYSTEM_LONG : SYSTEM_SHORT,
+        messages: [{ role: 'user', content: `${epTitle ? 'Title: ' + epTitle + '\n\n' : ''}TRANSCRIPT:\n${transcript.substring(0, 7000)}` }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(ticker);
+    lf.style.width = '100%';
+    lmsg.textContent = '';
+    setTimeout(() => { lb.classList.remove('on'); lf.style.width = '0%'; }, 400);
+
+    const raw = data.content.map(b => b.text || '').join('');
+    let parsed;
+    try { parsed = JSON.parse(raw.replace(/```json|```/g, '').trim()); }
+    catch(e) {
+      document.getElementById('fw-output').innerHTML = `<div style="font-size:12px;font-family:var(--font-mono);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;white-space:pre-wrap;line-height:1.7;color:var(--text2)">${raw}</div>`;
+      document.getElementById('fw-results').classList.add('on');
+      return;
+    }
+    renderFlywheel(parsed);
+  } catch(err) {
+    clearInterval(ticker);
+    lmsg.textContent = 'Error: ' + err.message;
+  }
+}
+
+function renderFlywheel(d) {
+  const output = document.getElementById('fw-output');
+  output.innerHTML = '';
+
+  if (d.compliance_flags && d.compliance_flags.length) {
+    const ca = document.getElementById('fw-compliance');
+    ca.style.display = 'block';
+    ca.innerHTML = '<strong style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em">Compliance review needed</strong> — ' + d.compliance_flags.join(' · ');
+  }
+
+  if (currentMode === 'long') {
+    if (d.linkedin) output.innerHTML += buildCard('LinkedIn', d.linkedin.schedule, d.linkedin.virality_note, [
+      {label:'Post', type:'text', val: d.linkedin.post},
+      {label:'Article intro', type:'text', val: d.linkedin.article_intro},
+      {label:'Hashtags', type:'tags', val: d.linkedin.hashtags}
+    ]);
+    if (d.instagram) output.innerHTML += buildCard('Instagram', d.instagram.schedule, d.instagram.virality_note, [
+      {label:'Caption', type:'text', val: d.instagram.caption},
+      {label:'Carousel slides', type:'slides', val: d.instagram.carousel_slides},
+      {label:'Hashtags', type:'tags', val: d.instagram.hashtags}
+    ]);
+    if (d.youtube) output.innerHTML += buildCard('YouTube', d.youtube.schedule, d.youtube.virality_note, [
+      {label:'Title', type:'big', val: d.youtube.title},
+      {label:'Description', type:'text', val: d.youtube.description},
+      {label:'Chapters', type:'list', val: d.youtube.chapters},
+      {label:'Thumbnail concept', type:'thumb', val: d.youtube.thumbnail_concept}
+    ]);
+    if (d.substack) output.innerHTML += buildCard('Substack', d.substack.schedule, d.substack.virality_note, [
+      {label:'Subject line', type:'big', val: d.substack.subject_line},
+      {label:'Preview text', type:'text', val: d.substack.preview_text},
+      {label:'Opening', type:'text', val: d.substack.intro},
+      {label:'Section outline', type:'list', val: d.substack.section_outline},
+      {label:'CTA', type:'text', val: d.substack.cta}
+    ]);
+    if (d.x_thread) output.innerHTML += buildCard('X / Twitter', d.x_thread.schedule, d.x_thread.virality_note, [
+      {label:'Thread', type:'thread', val: d.x_thread.tweets}
+    ]);
+  } else {
+    if (d.youtube_shorts) output.innerHTML += buildCard('YouTube Shorts', d.youtube_shorts.schedule, d.youtube_shorts.virality_note, [
+      {label:'Title', type:'big', val: d.youtube_shorts.title},
+      {label:'Description', type:'text', val: d.youtube_shorts.description},
+      {label:'Thumbnail concept', type:'thumb', val: d.youtube_shorts.thumbnail_concept},
+      {label:'Hashtags', type:'tags', val: d.youtube_shorts.hashtags}
+    ]);
+    if (d.instagram_reels) output.innerHTML += buildCard('Instagram Reels', d.instagram_reels.schedule, d.instagram_reels.virality_note, [
+      {label:'Cover text', type:'big', val: d.instagram_reels.cover_text},
+      {label:'Caption', type:'text', val: d.instagram_reels.caption},
+      {label:'Hashtags', type:'tags', val: d.instagram_reels.hashtags}
+    ]);
+    if (d.linkedin_video) output.innerHTML += buildCard('LinkedIn Video', d.linkedin_video.schedule, d.linkedin_video.virality_note, [
+      {label:'Hook (above fold)', type:'big', val: d.linkedin_video.hook_text},
+      {label:'Full caption', type:'text', val: d.linkedin_video.full_caption},
+      {label:'Hashtags', type:'tags', val: d.linkedin_video.hashtags}
+    ]);
+    if (d.tiktok) output.innerHTML += buildCard('TikTok', d.tiktok.schedule, d.tiktok.virality_note, [
+      {label:'Hook overlay (first 2 sec)', type:'big', val: d.tiktok.hook_overlay},
+      {label:'Caption', type:'text', val: d.tiktok.caption},
+      {label:'Hashtags', type:'tags', val: d.tiktok.hashtags}
+    ]);
+    if (d.universal_thumbnail) output.innerHTML += buildCard('Universal thumbnail', 'All platforms', '', [
+      {label:'Text overlay', type:'big', val: d.universal_thumbnail.text_overlay},
+      {label:'Visual concept', type:'text', val: d.universal_thumbnail.visual_concept},
+      {label:'Color note', type:'text', val: d.universal_thumbnail.color_note}
+    ]);
+  }
+  document.getElementById('fw-results').classList.add('on');
+}
+
+function buildCard(name, schedule, virality, fields) {
+  const fieldsHtml = fields.map(f => {
+    if (!f.val || (Array.isArray(f.val) && !f.val.length)) return '';
+    let inner = '';
+    if (f.type === 'text') inner = `<div class="field-text">${escHtml(f.val)}</div>`;
+    else if (f.type === 'big') inner = `<div class="field-text big">${escHtml(f.val)}</div>`;
+    else if (f.type === 'tags') inner = `<div class="hashtag-row">${f.val.map(h => `<span class="hashtag">#${h.replace('#','')}</span>`).join('')}</div>`;
+    else if (f.type === 'slides') inner = `<div class="slides-grid">${(f.val||[]).map(s => `<div class="slide-card"><div class="slide-num">Slide ${s.slide}</div><div class="slide-headline">${escHtml(s.headline||'')}</div><div class="slide-body">${escHtml(s.body||'')}</div></div>`).join('')}</div>`;
+    else if (f.type === 'thread') inner = (f.val||[]).map((t,i) => `<div class="thread-item">[${i+1}] ${escHtml(t)}</div>`).join('');
+    else if (f.type === 'list') inner = (f.val||[]).map((v,i) => `<div class="list-item" data-n="${i+1}">${escHtml(v)}</div>`).join('');
+    else if (f.type === 'thumb') inner = `<div class="thumbnail-concept"><div class="thumbnail-text">${escHtml(f.val)}</div></div>`;
+    return inner ? `<div class="field"><div class="field-label">${f.label}</div>${inner}</div>` : '';
+  }).join('');
+
+  const uid = 'card-' + name.replace(/\W/g,'').toLowerCase();
+  return `<div class="platform-card">
+    <div class="pc-head">
+      <div class="pc-left">
+        <span class="pc-name">${name}</span>
+        <span class="pc-schedule">${schedule||''}</span>
+      </div>
+      <button class="btn sm" onclick="copyCard('${uid}')">Copy</button>
+    </div>
+    <div class="pc-body" id="${uid}">
+      ${fieldsHtml}
+      ${virality ? `<div class="virality-note">${escHtml(virality)}</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function copyCard(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.closest('.platform-card').querySelector('.btn.sm');
+    if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000); }
+  });
+}
+
+function sendToChat(msg) {
+  const t = document.getElementById('fw-transcript').value;
+  if (window.opener) window.opener.postMessage({type:'claude_prompt', text: msg + '\n\nTranscript context:\n' + t.substring(0,500)}, '*');
+  else {
+    prompt('Copy this prompt to Claude.ai:', msg + '\n\nTranscript context:\n' + t.substring(0,500));
+  }
+}
+
+// ── CLEANER ──
+document.getElementById('cl-transcript').addEventListener('input', function() {
+  document.getElementById('cl-chars').textContent = this.value.length + ' characters';
+});
+
+const CLEANER_SYSTEM = `You are a transcript pre-processor for Taylor Ernst, TBI attorney. Clean raw transcripts and identify content moments.
+
+TASKS:
+1. CLEAN: Remove timestamps (00:00:00 format), filler words (uh, um, like, you know, basically, literally, kind of, sort of, I mean, right, well used as filler), false starts. Preserve Taylor's cadence. Do not rewrite sentences.
+2. IDENTIFY 3 best content moments: passages with story/case detail, reframe, quotable punchline, and self-containment.
+3. COMPLIANCE: Scan for CA Bar Rule 7.1 issues — outcome guarantees, specific dollar amounts as typical results, superlatives, real client details.
+4. COUNT: approximate filler words removed, total word count, Taylor proprietary phrases found.
+
+Valid JSON only, no markdown:
+{"cleaned_transcript":"","word_count":0,"filler_removed_count":0,"proprietary_phrases_found":[],"content_moments":[{"rank":1,"type":"","quote":"","why_it_works":"","best_platforms":[],"hook_formula":""},{"rank":2,"type":"","quote":"","why_it_works":"","best_platforms":[],"hook_formula":""},{"rank":3,"type":"","quote":"","why_it_works":"","best_platforms":[],"hook_formula":""}],"compliance_items":[{"status":"flag|ok","text":"","note":""}]}`;
+
+function loadCleanerSample() {
+  const s = `00:00:00,000
+So uh, I was 15 years old when I got a job at the Dolphin Shirt Company and uh it sounds exactly like what it is. It's a shirt company and I was 15 and like wanted to get my first job. And uh that was it.
+
+00:00:36,660
+And I remember getting the job and you know I've been taught my whole life that you wildly overwork. So I showed up at the job and they basically, you know, walked me to a room in the back. And literally what I did all day was stand in one spot. I worked so hard that after about six weeks I basically worked myself out of a job.
+
+00:01:57,740
+Hard work doesn't always equal the outcome you want. And I think about this in law — there's so much complexity that everyone assumes if you're busy and working hard, effort equals outcome. And that is not true. The thing that matters is the governing disagreement. What is the single thing the defense fundamentally disagrees with you on?`;
+  document.getElementById('cl-transcript').value = s;
+  document.getElementById('cl-chars').textContent = s.length + ' characters';
+}
+
+let cleanedTranscript = '';
+
+async function runCleaner() {
+  const key = getApiKey();
+  if (!key) { alert('Add your Anthropic API key in the bottom-left corner first.'); return; }
+  const raw = document.getElementById('cl-transcript').value.trim();
+  if (raw.length < 80) { alert('Paste a longer transcript.'); return; }
+
+  const lb = document.getElementById('cl-lb');
+  const lf = document.getElementById('cl-lf');
+  const lmsg = document.getElementById('cl-lmsg');
+  lb.classList.add('on');
+  let pct = 0;
+  lmsg.textContent = 'Stripping timestamps and filler...';
+  const ticker = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 9, 88);
+    lf.style.width = pct + '%';
+  }, 300);
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': key,
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: CLEANER_SYSTEM,
+        messages: [{ role: 'user', content: raw.substring(0, 7000) }]
+      })
+    });
+    const data = await res.json();
+    clearInterval(ticker);
+    lf.style.width = '100%';
+    lmsg.textContent = '';
+    setTimeout(() => { lb.classList.remove('on'); lf.style.width = '0%'; }, 400);
+
+    const rawText = data.content.map(b => b.text || '').join('');
+    let parsed;
+    try { parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim()); }
+    catch(e) {
+      document.getElementById('cl-clean-output').textContent = rawText;
+      document.getElementById('cl-results').classList.add('on');
+      return;
+    }
+    cleanedTranscript = parsed.cleaned_transcript || '';
+    renderCleaner(parsed);
+  } catch(err) {
+    clearInterval(ticker);
+    lmsg.textContent = 'Error: ' + err.message;
+  }
+}
+
+function renderCleaner(d) {
+  const stats = document.getElementById('cl-stats');
+  stats.innerHTML = [
+    {val: (d.word_count||0).toLocaleString(), label: 'Words cleaned'},
+    {val: '~'+(d.filler_removed_count||0), label: 'Filler removed'},
+    {val: (d.content_moments||[]).length, label: 'Content moments'},
+    {val: (d.compliance_items||[]).filter(i=>i.status==='flag').length, label: 'Compliance flags'}
+  ].map(s => `<div class="stat-card"><div class="stat-val">${s.val}</div><div class="stat-label">${s.label}</div></div>`).join('');
+
+  const mc = document.getElementById('cl-moments');
+  const rankLabels = ['','Best moment','Strong moment','Good moment'];
+  const rankColors = ['','var(--green)','var(--blue)','var(--amber)'];
+  mc.innerHTML = '<div class="form-label" style="margin-bottom:10px">Top content moments</div>' +
+    (d.content_moments||[]).map((m,i) => {
+      const n = i+1;
+      return `<div class="platform-card" style="margin-bottom:10px">
+        <div class="pc-head">
+          <div class="pc-left">
+            <span class="pc-name" style="color:${rankColors[n]}">${rankLabels[n]}</span>
+            <span style="font-size:11px;color:var(--text3)">${m.type||''} · ${m.hook_formula||''} hook</span>
+          </div>
+          <div style="display:flex;gap:5px">${(m.best_platforms||[]).map(p=>`<span style="font-size:10px;padding:2px 6px;background:var(--surface3);border-radius:4px;color:var(--text3);border:1px solid var(--border)">${p}</span>`).join('')}</div>
+        </div>
+        <div class="pc-body">
+          <div style="border-left:2px solid var(--accent2);padding-left:10px;font-size:12px;color:var(--text2);font-style:italic;line-height:1.6;margin-bottom:8px">"${escHtml(m.quote||'')}"</div>
+          <div style="font-size:11px;color:var(--text3);line-height:1.5">${escHtml(m.why_it_works||'')}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+  const cc = document.getElementById('cl-compliance-section');
+  const ci = document.getElementById('cl-compliance-items');
+  if (d.compliance_items && d.compliance_items.length) {
+    cc.style.display = 'block';
+    ci.innerHTML = d.compliance_items.map(item => `
+      <div style="padding:8px 12px;border-radius:8px;margin-bottom:6px;font-size:12px;line-height:1.5;background:${item.status==='flag'?'var(--amber-dim)':'var(--green-dim)'};border:1px solid ${item.status==='flag'?'rgba(200,140,58,0.2)':'rgba(74,146,104,0.2)'};color:${item.status==='flag'?'var(--amber)':'var(--green)'}">
+        <strong style="font-size:10px;text-transform:uppercase;letter-spacing:0.04em">${item.status==='flag'?'Review needed':'Clear'}</strong> — ${escHtml(item.text||'')}
+        <div style="font-size:11px;opacity:0.75;margin-top:3px">${escHtml(item.note||'')}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('cl-clean-output').textContent = d.cleaned_transcript || '';
+  document.getElementById('cl-results').classList.add('on');
+}
+
+function copyClean() {
+  navigator.clipboard.writeText(cleanedTranscript).then(() => {
+    const btn = document.querySelector('#cl-results .btn.sm');
+    if (btn) { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000); }
+  });
+}
+
+function cleanToFlywheel() {
+  if (!cleanedTranscript) return;
+  document.getElementById('fw-transcript').value = cleanedTranscript;
+  document.getElementById('fw-chars').textContent = cleanedTranscript.length + ' characters';
+  showView('flywheel', document.querySelector('.nav-item'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('[onclick*="flywheel"]').classList.add('active');
+}
+
+// ── QA CHECKLIST ──
+function toggleQA(el) {
+  el.classList.toggle('checked');
+  updateQAProgress();
+}
+
+function updateQAProgress() {
+  const total = document.querySelectorAll('.qa-item').length;
+  const checked = document.querySelectorAll('.qa-item.checked').length;
+  const btn = document.getElementById('qa-progress');
+  btn.textContent = `${checked} / ${total} checked`;
+  btn.style.background = checked === total ? 'var(--green)' : '';
+  btn.style.borderColor = checked === total ? 'var(--green)' : '';
+  btn.style.color = checked === total ? 'white' : '';
+}
+
+function resetQA() {
+  document.querySelectorAll('.qa-item').forEach(i => i.classList.remove('checked'));
+  updateQAProgress();
+}
+
+// ── CODE COPY ──
+function copyCode(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const lines = el.childNodes;
+  let text = '';
+  lines.forEach(n => { if (n.nodeType === 3) text += n.textContent; });
+  navigator.clipboard.writeText(text.trim());
+}
+</script>
+</body>
+</html>
